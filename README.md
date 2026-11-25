@@ -14,6 +14,12 @@ Copy to the board with `mpremote cp <file> :`.
 |---|---|
 | `fsr_test.py` | Prints the FSR voltage in mV every 10 ms, to check the sensor and divider |
 | `squeeze_detect.py` | Prints once per squeeze, using press and release thresholds (hysteresis) |
+| `hardware.py` | Pin map, FSR and battery readings, motor driver. Copy this to the board before the scripts below. |
+| `battery_test.py` | Prints battery voltage once a second, and walks through calibrating the divider |
+| `motor_test.py` | Pulses and ramps the motor to check the driver circuit and find the minimum level |
+| `squeeze_buzz.py` | One board, no network: squeeze and the same ball buzzes, scaled to squeeze strength |
+
+Wiring, parts and the build checklist are in [WIRING.md](WIRING.md).
 
 ## Setup
 
