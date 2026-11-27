@@ -144,4 +144,8 @@ def run():
             last_ping = time.ticks_ms()
 
 
-run()
+try:
+    run()
+finally:
+    # Ctrl+C or a crash mid-buzz would otherwise leave the PWM running
+    motor.off()
