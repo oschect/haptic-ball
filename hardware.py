@@ -19,6 +19,11 @@ BATT_CAL = 1.0        # multimeter reading / battery_v() reading; set it with ba
 BATT_FULL_V = 4.2
 BATT_LOW_V = 3.5      # below this the XIAO's 3.3 V regulator starts to drop out
 
+# USB-only prototype: the motor rail is fed from the 3V3 pin and the battery
+# divider isn't fitted, so GPIO4 floats and battery_v() reads noise.
+# Set this to None once the battery, switch and divider are in.
+FIXED_SUPPLY_V = 3.3
+
 # Motor
 MOTOR_RATED_V = 3.0   # CHECK the Vybronics datasheet for your motor and change this
 PWM_FREQ = 20000      # above hearing range, so the motor doesn't whine
@@ -61,7 +66,7 @@ class Motor:
 
     def update_supply(self, v=None):
         if v is None:
-            v = battery_v()
+            v = FIXED_SUPPLY_V if FIXED_SUPPLY_V else battery_v()
         if v < 2.5:
             # Reading makes no sense (sense line not wired?). Assume a
             # full battery, the worst case for over-driving the motor.
