@@ -20,7 +20,7 @@ BATT_FULL_V = 4.2
 BATT_LOW_V = 3.5      # below this the XIAO's 3.3 V regulator starts to drop out
 
 # Motor
-MOTOR_RATED_V = 3.0   # CHECK the Vybronics datasheet for your motor and change this
+MOTOR_RATED_V = 3.0   # both Vybronics motors (10 mm and 12 mm) are rated 3.0 V
 PWM_FREQ = 20000      # above hearing range, so the motor doesn't whine
 KICK_MS = 30          # full rated voltage for this long to get the motor spinning
 MIN_LEVEL = 0.3       # lowest level that keeps it spinning; find it with motor_test.py

@@ -5,10 +5,10 @@
 #   <prefix>/ball/<id>/squeeze   sequence number, not retained
 #   <prefix>/ball/<id>/status    "online"/"offline", retained, offline is the Last Will
 import time
-from machine import ADC, Pin
 from umqtt.simple import MQTTClient, MQTTException
 import config
 import creds
+import hardware
 import me
 import wifi
 
@@ -23,24 +23,8 @@ T_MY_STATUS = topic(me.ME, "status")
 T_PEER_SQZ = topic(me.PEER, "squeeze")
 T_PEER_STATUS = topic(me.PEER, "status")
 
-# ---- Hardware ----
-gate = Pin(config.GATE_PIN, Pin.OUT, value=0)   # low from the start: no twitch at boot
-adc = ADC(Pin(config.FSR_PIN), atten=ADC.ATTN_11DB)
-
-
-def read_mv(n=8):
-    t = 0
-    for _ in range(n):
-        t += adc.read_uv()
-    return t / n / 1000
-
-
-def buzz():
-    print("BUZZ")
-    gate.value(1)
-    time.sleep_ms(config.PULSE_MS)
-    gate.value(0)
-
+# Motor first: its PWM starts at 0 duty, so the motor can't run while we connect.
+motor = hardware.Motor()
 
 # ---- Incoming messages ----
 pending_buzz = False
@@ -85,7 +69,8 @@ def connect_forever():
         try:
             ip = wifi.connect()
             c = mqtt_connect()
-            print("online as", me.ME, ip, "RSSI", wifi.rssi())
+            print("online as", me.ME, ip, "RSSI", wifi.rssi(),
+                  "battery %.2f V" % motor.supply_v)
             return c
         except (OSError, RuntimeError, MQTTException) as e:
             print("connect failed:", repr(e), "- retry in", delay, "s")
@@ -98,6 +83,8 @@ def run():
     global pending_buzz
     c = connect_forever()
     last_ping = time.ticks_ms()
+    last_supply = time.ticks_ms()
+    buzz_end = None                # when the current buzz should stop; None = not buzzing
     blank_until = time.ticks_ms()
     armed = True
     seq = 0
@@ -105,15 +92,24 @@ def run():
     while True:
         try:
             c.check_msg()                  # non-blocking, unlike wait_msg()
+            now = time.ticks_ms()
 
+            # Start a buzz. Non-blocking: the loop keeps checking MQTT while it runs.
             if pending_buzz:
                 pending_buzz = False
-                buzz()
-                blank_until = time.ticks_add(time.ticks_ms(), config.BLANK_MS)
+                print("BUZZ")
+                motor.set(config.BUZZ_LEVEL)
+                buzz_end = time.ticks_add(now, config.BUZZ_MS)
 
-            now = time.ticks_ms()
-            if time.ticks_diff(now, blank_until) >= 0:
-                mv = read_mv()
+            # Stop it when time is up, then ignore the FSR briefly (motor noise)
+            if buzz_end is not None and time.ticks_diff(now, buzz_end) >= 0:
+                motor.off()
+                buzz_end = None
+                blank_until = time.ticks_add(now, config.BLANK_MS)
+
+            # Squeeze detection, only when the motor is quiet
+            if buzz_end is None and time.ticks_diff(now, blank_until) >= 0:
+                mv = hardware.fsr_mv()
                 if armed and mv > config.PRESS_MV:
                     armed = False
                     seq += 1
@@ -121,6 +117,11 @@ def run():
                     print("sent", seq, "(%d mV)" % mv)
                 elif not armed and mv < config.RELEASE_MV:
                     armed = True
+
+            # Battery drifts as it drains; rescale motor duty while it's off
+            if buzz_end is None and time.ticks_diff(now, last_supply) > config.SUPPLY_CHECK_MS:
+                motor.update_supply()
+                last_supply = now
 
             # umqtt.simple never pings on its own; ping at half the keepalive
             if time.ticks_diff(now, last_ping) > config.KEEPALIVE_S * 500:
@@ -133,6 +134,8 @@ def run():
             # Dead socket shows up here: from publish/ping, or check_msg
             # raising OSError(-1) when the broker closes the connection.
             print("lost connection:", repr(e))
+            motor.off()
+            buzz_end = None
             try:
                 c.disconnect()
             except Exception:
