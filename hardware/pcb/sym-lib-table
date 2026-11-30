@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Seeed_XIAO")(type "KiCad")(uri "${KIPRJMOD}/lib/Seeed_XIAO.kicad_sym")(options "")(descr "XIAO ESP32-C3 symbol, vendored from Seeed OPL"))
+)

@@ -1,0 +1,147 @@
+# CLAUDE.md: haptic-ball
+
+Two Squishmallow plushies (3.5"), each with a XIAO ESP32-C3, an FSR 402 and an ERM vibration motor. Squeezing the marked spot on one buzzes the other over MQTT. Firmware is MicroPython. All hardware sits inside the plush behind a zipper, with a USB-C charge cable coming out.
+
+Current phase: designing a custom PCB in KiCad to replace the breadboard rig, fabricated and assembled by JLCPCB.
+
+## How to work with Oliver
+
+- He's a second-year Applied Math and Engineering student doing this to build skill. Explain the why behind each decision in a sentence or two, so he learns from it. Don't hand him bare instructions.
+- When a step is a good learning rep (routing one trace, reading a datasheet table, measuring a pad), offer to let him do it and then check his work.
+- Stop at the checkpoints listed under "PCB workflow" and wait for him. Don't run through the whole board in one go.
+- Writing style for anything he reads (chat, commit messages, comments, docs): plain and direct, like a person wrote it. No em dashes. No filler or hype.
+- He writes the Wi-Fi and MQTT code himself. Guide and review it, but don't write those layers for him. Never read, print or commit `creds.py` (gitignored, holds Wi-Fi details and the MQTT topic prefix).
+- Commit or push only when he asks. Work on the `pcb` branch.
+- If something in this file looks wrong once you're in the details, say so instead of building around it. It has been wrong before.
+
+## Firmware facts the board must respect
+
+`hardware.py` is the shared pin map and driver module. The board must let it run unmodified.
+
+| Function | XIAO pin | GPIO | Notes |
+|---|---|---|---|
+| FSR divider | A1 (D1) | 3 | `FSR_PIN = 3` |
+| Battery divider | A2 (D2) | 4 | `BATT_PIN = 4`, `DIVIDER_RATIO = 2.0` |
+| MOSFET gate | D10 | 10 | `MOTOR_PIN = 10`, 20 kHz PWM |
+
+- Avoid strapping pins GPIO2, 8 and 9, ADC2 (GPIO5) and GPIO21 (UART TX) for anything new.
+- ADC at 11 dB attenuation reads up to about 2.8 V and is accurate to about 2.5 V. Keep both analog nodes under 2.5 V in normal use.
+- Squeeze thresholds from bench Test 1 with R_FSR = 10k: press 600 mV, release 300 mV, hard 2400 mV. Fill depth between cloth and FSR matters more than the resistor value.
+
+XIAO header layout, top view, USB-C pointing left. Rows are 15.24 mm apart, 2.54 mm pitch:
+
+```
+top row:     5V   GND  3V3  D10  D9   D8   D7
+bottom row:  D0   A1   A2   D3   D4   D5   D6
+```
+
+BAT+ and BAT- are pads on the XIAO's underside. Its charger (about 380 mA) holds BAT+ near 4.2 V whenever USB is plugged in, battery or not. 5V is unused.
+
+## The PCB
+
+Design doc with the reasoning, fab comparison and parts list: https://claude.ai/artifact/6FDntjRthM9cr6j7sSMzpA
+Where the doc and this file disagree, this file wins (JP1 changed after the doc was written, see below).
+
+### Netlist
+
+Net names: `3V3`, `GND`, `BAT_RAW`, `BAT_SW`, `VBAT_SW` (motor rail), `MOTOR_N`, `MOTOR_PWM` (D10 to R3), `GATE` (R3 to Q1), `FSR_SIG`, `VBAT_SENSE`.
+
+| Ref | Part | Connections |
+|---|---|---|
+| U1 | XIAO ESP32-C3 on header pins | 3V3, GND, D10 to `MOTOR_PWM`, A1 to `FSR_SIG`, A2 to `VBAT_SENSE` |
+| BAT holes | 2 plated holes under the XIAO's BAT pads | BAT+ to `BAT_SW`, BAT- to `GND` |
+| J1 | Battery, JST-PH 2-pin right angle | 1 `BAT_RAW` (+), 2 `GND` |
+| SW1 | Off-board power switch (SPST, 0.5 A or more), wired to two 2.54 mm pads | pad 1 (square) `BAT_RAW`, pad 2 `BAT_SW` |
+| JP1 | 3-pad solder jumper, all open by default | pad A `3V3`, centre `VBAT_SW`, pad B `BAT_SW` |
+| J2 | Motor, JST-PH 2-pin right angle | 1 `VBAT_SW` (+), 2 `MOTOR_N` |
+| D1 | B5819W Schottky, SOD-123 | anode `MOTOR_N`, cathode `VBAT_SW` |
+| Q1 | AO3400A, SOT-23 (pin 1 G, 2 S, 3 D) | G `GATE`, S `GND`, D `MOTOR_N` |
+| R3 | 100 Ω 0603 | `MOTOR_PWM` to `GATE` |
+| R4 | 100k 0603 | `GATE` to `GND` |
+| J3 | FSR, JST-PH 2-pin right angle | 1 `3V3`, 2 `FSR_SIG` |
+| R5 | 10k 0603 (R_FSR) | `FSR_SIG` to `GND` |
+| C2 | 100 nF 0603, DNP | `FSR_SIG` to `GND` (only if noise Test 4 fails) |
+| R1 | 220k 0603 | `VBAT_SW` to `VBAT_SENSE` |
+| R2 | 220k 0603 | `VBAT_SENSE` to `GND` |
+| C1 | 100 nF 0603 | `VBAT_SENSE` to `GND` |
+| C3 | 100 µF bulk, 1210 ceramic footprint, bottom side, DNP | `VBAT_SW` to `GND` (only if reset Test 3 fails) |
+| TP1 to TP5 | 1.5 mm test pads, bottom side | `3V3`, `GND`, `VBAT_SW`, `GATE`, `FSR_SIG` |
+
+No mounting holes (dropped Nov 2026): an M2 head needs about 2.5 mm to the edge and there was no room without growing the board. The capsule holds the board by its edges, so the enclosure design must include a slot or ledge for it. No motor-noise cap across J2 either: Oliver decided against it. If Test 4 shows brush noise, a 100 nF goes on the motor leads.
+
+### JP1 and why it has three pads
+
+JP1 picks where the motor rail gets its power. Bridge exactly one side:
+
+- USB-only build: bridge 3V3 to centre. The motor runs from the XIAO's 3.3 V regulator. The charger's 4.2 V stays on `BAT_SW`, which goes nowhere.
+- Battery build: bridge BAT to centre. The motor rail is the switched battery.
+
+Never bridge both sides: that ties the charger and battery (up to 4.2 V) to the 3.3 V rail and can kill the ESP32-C3. The old 2-pad JP1 had this problem even with no battery fitted, because BAT+ sat on the motor rail. Silkscreen beside JP1: `USB | BAT` labels on the side pads and "bridge ONE side".
+
+Battery polarity: no battery bought yet, so the board sets the convention (J1 pin 1 is +) and the battery has to match it. Hobby LiPos don't agree on which side of a JST-PH plug is red. Before first plug-in, check the red lead lines up with the + on the silkscreen. If it doesn't, pop the two crimps out of the housing and swap them. Reversed, the battery feeds straight into the XIAO's charger backwards.
+
+Known tradeoff, ask before changing: SW1 sits between the battery and the XIAO's BAT pad, so the battery only charges when SW1 is on.
+
+### Board and placement
+
+2 layers, 1.6 mm FR-4, 1 oz copper, 36 × 24 mm, corners rounded about 1 mm. Coordinates below are in mm from the board's top-left corner, top view, x to the right, y down (set KiCad's grid origin there).
+
+- U1 body x 0 to 21, y 3 to 21. Header pin centres at x = 2.9 + 2.54k (k = 0 to 6), top row y = 4.38, bottom row y = 19.62. USB-C overhangs the left edge by about 1.5 mm.
+- BAT holes at (8.23, 16.45) for BAT- and (10.14, 16.45) for BAT+. Verified from Seeed's XIAO ESP32C3 v1.2 Eagle board file (pads are 2.03 × 1.02 mm, long side vertical, on the XIAO's underside). They are part of the U1 footprint (pads 22 and 21).
+- Under U1, in the 2.5 mm gap left by the header spacer: R5 and C2 near A1, R1, R2 and C1 near A2, in the strip y 14 to 18.3 between the BAT holes and the bottom header row. The BAT holes split that strip, so the parts go either side of x 7.4 to 11. Only parts under 2 mm tall go here, and nothing under the BAT pads. KiCad can't check the height limit: U1's courtyard only covers the header rows and BAT holes.
+Rev A is placed and routed (Claude did it at Oliver's request, Nov 2026; DRC has only the expected JST silkscreen-at-edge warnings). Edit the board in KiCad from here on. Final positions:
+
+- Right edge, cables exiting right, all rotated 90 with pad 1 below pad 2: J2 motor pads at x 29.75, y 5.4 (+) and 3.4. J1 battery y 13.0 (+) and 11.0 (GND). J3 FSR y 20.6 (3V3) and 18.6 (FSR_SIG). J1 and J3 swapped from the original plan so the FSR signal runs along the bottom edge, as far from the motor as the board allows.
+- Motor driver, top right: Q1 (23.2, 3.2), D1 (26.6, 4.4) rotated 90 (cathode down), R3 (19.6, 1.6), R4 (20.4, 4.3) rotated 270 (partly under the XIAO edge, fine at 0.5 mm tall). Q1's source goes to two vias at (21.6, 5.45) and (22.9, 5.45).
+- JP1 (24.0, 8.4): 3V3 left, VBAT_SW centre, BAT_SW right. Silkscreen `USB` and `BAT` under it.
+- SW1 wire pads (26.0, 13.0) and (23.46, 13.0). The switch itself mounts in the capsule wall. Any 0.5 A or better SPST or SPDT works; this replaced the on-board SK12D07VG4 because it had no datasheet and didn't fit.
+- Under U1: R1 (6.85, 11.4), C1 (4.6, 11.9), R2 (4.6, 13.65), R5 (3.4, 16.8), C2 (5.0, 16.8). VBAT_SENSE runs down x 6.85 to A2, left of the BAT- hole.
+- Bottom side: C3 (25.6, 9.2), 1210, joined to a VBAT_SW via at (24.0, 9.6) by a short trace. Test pads sit on vias on their nets: TP1 3V3 (11.5, 8.4), TP2 GND (14.5, 13.5), TP3 VBAT_SW (19.0, 10.2), TP4 GATE (21.075, 2.25), TP5 FSR_SIG (15.0, 21.6). Board name, test pad labels, the USB marker and "JP1: bridge ONE side" are on the bottom silkscreen.
+- 3V3 has two branches: 0.6 mm from the 3V3 pin to JP1 (carries motor current in the USB build), and a 0.3 mm feed around the left and bottom edges to J3 (FSR divider, under 1 mA).
+- Reference designators are on the fab layer, not the silkscreen. Most parts sit under the XIAO and there was no room to label the rest cleanly.
+
+If the real footprints don't fit these positions, show Oliver the conflict and options. Don't silently resize the board.
+
+### Routing rules
+
+- Bottom layer: one solid GND pour. Stitch top-side grounds to it with vias next to Q1's source and next to J1.
+- Motor loop: J2, D1 and Q1's drain within about 5 mm of each other. Q1's source goes straight down to the pour through two vias.
+- Widths: 0.6 mm for `VBAT_SW`, `BAT_RAW`, `BAT_SW`, `MOTOR_N`, `GND` and `3V3` (3V3 feeds the motor in the USB-only build). These are the Power net class in the project file; KiCad names the nets with a leading `/`, so the patterns are `/VBAT_SW` and so on. 0.25 mm for signals. 0.2 mm clearance. Vias 0.3 mm drill on 0.6 mm pads. 0.5 mm copper to board edge.
+- Keep `FSR_SIG` and `VBAT_SENSE` away from motor traces. Never run them alongside.
+- Route by hand. Don't use the autorouter: the board is tiny and the motor loop needs deliberate placement.
+- Silkscreen: + and - at every connector, a USB edge marker, JP1 labels as above, board name and revision (`haptic-plush rev A`). Text at least 1 mm tall, 0.15 mm line.
+
+### JLCPCB specifics
+
+- Every factory-placed part gets an `LCSC` field. Known numbers: Q1 C20917, D1 C8598, R3 C22775, R4 C25803, R5 C25804, C1 and C2 C14663. Look up R1/R2 (220k 0603) and pick JST-PH right-angle and slide switch parts that are in stock. Prefer Basic parts over Extended (no extra setup fee).
+- Mark C2 and C3 DNP. Exclude U1, SW1, JP1, TPs and the BAT holes from the BOM and position files. J1 to J3 are factory-placed only if in stock, otherwise excluded and hand-soldered.
+- Outputs go in `hardware/pcb/fab/`: Gerbers and drill zipped, BOM CSV (Comment, Designator, Footprint, LCSC Part #) and CPL CSV (Designator, Mid X, Mid Y, Layer, Rotation).
+- SOT-23 and SOD-123 rotations often come out wrong in JLCPCB's preview. List Q1 and D1 as things for Oliver to check in the preview before paying.
+
+## Tooling
+
+- KiCad 10 with `kicad-cli` on PATH (it lives in `/Applications/KiCad/KiCad.app/Contents/MacOS/`). Use it for ERC, DRC, netlist export, fab exports and renders (`kicad-cli pcb render`, `kicad-cli pcb export svg`) so Oliver can see the board without opening KiCad.
+- No KiCad MCP server. We compared the options (Nov 2026): KiCad 10 has no schematic API, so every server edits `.kicad_sch` as text anyway, and mcp-server-kicad's own maintainer found plain file edits plus kicad-cli did better than the server. Placement and routing happen in the GUI, so live board editing adds nothing here.
+- Edit `.kicad_sch` and `.kicad_pcb` directly, changing only the lines the edit needs. After every edit, prove it with kicad-cli: ERC for the schematic, `pcb drc --schematic-parity` for the board, and a netlist export when connections changed. Show Oliver the diff, since a small text change is easy for him to read and learn from.
+- Zone fills: `kicad-cli pcb drc --refill-zones --save-board`, or press B in the PCB editor. No Python bindings needed.
+- kicad-happy skills (github.com/aklofas/kicad-happy): `kicad`, `jlcpcb`, `lcsc`, `bom` and `datasheets` (shared code the others import) are copied into the repo's `.claude/skills/` from a clone at `~/src/kicad-happy`. To update, `git pull` there and copy again. Not in `~/.claude/skills/`, since the app's skill sync manages that folder. `kicad` for design review and DFM, `jlcpcb` for fab rules and BOM/CPL format, `lcsc` for part search (no API key), `bom` for BOM files. Analysis only, it never edits the design. Run a review pass before calling the board done.
+- XIAO symbol and footprint: Seeed's OPL KiCad library (https://github.com/Seeed-Studio/OPL_Kicad_Library). Copy just what's needed into `hardware/pcb/lib/` and point project-level library tables at it with `${KIPRJMOD}`, so the project opens on any machine. Check the footprint against the Seeed drawing (15.24 mm rows, 2.54 mm pitch) and map pins by name, not by number.
+
+## Repo layout
+
+```
+hardware.py, squeeze_detect.py, squeeze_buzz.py, ...   firmware (MicroPython)
+bench/                                                  bench test scripts
+enclosure/                                              OpenSCAD capsule
+hardware/pcb/                                           KiCad project
+hardware/pcb/lib/                                       vendored symbols and footprints
+hardware/pcb/fab/                                       generated outputs (gitignored)
+```
+
+## PCB workflow and checkpoints
+
+1. Check tools (kicad-cli version on PATH, kicad-happy skills in `.claude/skills/`, Seeed library found or downloadable). Report anything missing and stop.
+2. Schematic from the netlist above, with LCSC fields. Run ERC. Checkpoint: Oliver opens it in KiCad and reviews it with you.
+3. Board setup: outline, design rules, net classes (power 0.6 mm, signal 0.25 mm), footprints pulled in from the schematic and roughly parked near their target spots. Checkpoint.
+4. Oliver places and routes in the KiCad GUI. This is the part he's here to learn, and it's where automated tools are weakest. Your job: explain placement and routing ideas before he starts, then review his work from the files (kicad-happy review, DRC, renders) and tell him what to fix and why. Only place or route yourself if he asks.
+5. Fab outputs, BOM and CPL check. Checkpoint: he uploads to JLCPCB and checks the placement preview. He places the order himself.

@@ -10,3 +10,10 @@ __pycache__/
 *.pyc
 .DS_Store
 .vscode/
+
+# KiCad
+hardware/pcb/fab/
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
