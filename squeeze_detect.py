@@ -3,8 +3,8 @@ import time
 
 adc = ADC(Pin(3), atten=ADC.ATTN_11DB)
 
-PRESS_MV = 400     # fire above this
-RELEASE_MV = 200   # re-arm below this
+PRESS_MV = 600     # fire above this
+RELEASE_MV = 300   # re-arm below this
 
 def read_mv(n=8):
     t = 0
