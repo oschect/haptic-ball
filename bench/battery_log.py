@@ -9,7 +9,7 @@
 # Appends minutes-since-boot and battery voltage to battery_log.csv once a
 # minute. It appends rather than overwrites, and marks each boot, because
 # plugging USB back in to read the log restarts main.py.
-# Needs FIXED_SUPPLY_V = None and the divider calibrated (battery_test.py).
+# Needs FIXED_SUPPLY_V = None and the divider calibrated (bench/battery_test.py).
 
 import time
 from hardware import battery_v

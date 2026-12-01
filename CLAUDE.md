@@ -138,7 +138,7 @@ hardware/pcb/lib/                                       vendored symbols and foo
 hardware/pcb/fab/                                       generated outputs (gitignored)
 ```
 
-`hardware.py` and `squeeze_buzz.py` are on the `hardware-wiring` branch (PR #1) and reach `pcb` once that merges. PR #1 also adds `motor_test.py` and `battery_test.py` at the repo root; move them into `bench/` after the merge. Bench scripts run from the computer with `mpremote run bench/<file>`, and import `hardware` from the board, so `hardware.py` has to be copied there first.
+PR #1 (`hardware.py`, `squeeze_buzz.py`, `WIRING.md` and the motor and battery bench scripts) merged into `main` and then into `pcb` (Dec 2026); `motor_test.py` and `battery_test.py` now live in `bench/`. Bench scripts run from the computer with `mpremote run bench/<file>`, and import `hardware` from the board, so `hardware.py` has to be copied there first.
 
 ## PCB workflow and checkpoints
 

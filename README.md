@@ -13,6 +13,10 @@ Copy to the board with `mpremote cp <file> :`.
 | File | What it does |
 |---|---|
 | `squeeze_detect.py` | Prints once per squeeze, using press and release thresholds (hysteresis) |
+| `hardware.py` | Pin map, FSR and battery readings, motor driver. Copy this to the board before running anything else. |
+| `squeeze_buzz.py` | One board, no network: squeeze and the same ball buzzes, scaled to squeeze strength |
+
+Wiring, parts and the build checklist are in [WIRING.md](WIRING.md).
 
 ### Bench tests (`bench/`)
 
@@ -20,6 +24,8 @@ Run a test from the computer with `mpremote run bench/<file>`. Imports resolve o
 
 | File | What it does |
 |---|---|
+| `motor_test.py` | Pulses and ramps the motor to check the driver circuit and find the minimum level (`MIN_LEVEL`) |
+| `battery_test.py` | Prints battery voltage once a second, and walks through calibrating the divider (`BATT_CAL`) |
 | `fsr_test.py` | Prints the FSR voltage in mV every 10 ms, to check the sensor and divider |
 | `fsr_cal.py` | Test 1: light, normal and hard squeezes through the plush, with suggested thresholds |
 | `feel_test.py` | Test 2: nine numbered buzzes to rate motor feel through the fill |
@@ -27,7 +33,7 @@ Run a test from the computer with `mpremote run bench/<file>`. Imports resolve o
 | `noise_test.py` | Test 4: FSR readings with the motor off and pulsing |
 | `battery_log.py` | Test 6: logs battery voltage once a minute to `battery_log.csv` |
 
-The PCB is a KiCad project in `hardware/pcb/`. CLAUDE.md has the design notes.
+The PCB is a KiCad project in `hardware/pcb/` (JLCPCB, rev A), with a one-layer milled variant in `hardware/pcb-1layer/`. CLAUDE.md has the design notes.
 
 ## Setup
 
