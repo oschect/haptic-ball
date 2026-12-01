@@ -391,7 +391,7 @@
 		(pad "1" thru_hole circle
 			(at 7.62 -7.62 270)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-D0-Pad1)")
@@ -400,7 +400,7 @@
 		(pad "2" thru_hole circle
 			(at 5.08 -7.62 270)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/FSR_SIG")
@@ -409,7 +409,7 @@
 		(pad "3" thru_hole circle
 			(at 2.54 -7.62 270)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/VBAT_SENSE")
@@ -418,7 +418,7 @@
 		(pad "4" thru_hole circle
 			(at 0 -7.62 270)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-D3-Pad4)")
@@ -427,7 +427,7 @@
 		(pad "5" thru_hole circle
 			(at -2.54 -7.62 270)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-D4-Pad5)")
@@ -436,7 +436,7 @@
 		(pad "6" thru_hole circle
 			(at -5.08 -7.62 270)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-D5-Pad6)")
@@ -445,7 +445,7 @@
 		(pad "7" thru_hole circle
 			(at -7.62 -7.62 270)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-D6-Pad7)")
@@ -454,7 +454,7 @@
 		(pad "8" thru_hole circle
 			(at -7.62 7.62 90)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-D7-Pad8)")
@@ -463,7 +463,7 @@
 		(pad "9" thru_hole circle
 			(at -5.08 7.62 90)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-D8-Pad9)")
@@ -472,7 +472,7 @@
 		(pad "10" thru_hole circle
 			(at -2.54 7.62 90)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-D9{slash}BOOT-Pad10)")
@@ -481,7 +481,7 @@
 		(pad "11" thru_hole circle
 			(at 0 7.62 90)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/MOTOR_PWM")
@@ -490,7 +490,7 @@
 		(pad "12" thru_hole circle
 			(at 2.54 7.62 90)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/3V3")
@@ -499,7 +499,7 @@
 		(pad "13" thru_hole circle
 			(at 5.08 7.62 90)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
@@ -508,7 +508,7 @@
 		(pad "14" thru_hole circle
 			(at 7.62 7.62 90)
 			(size 1.524 1.524)
-			(drill 0.889)
+			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "unconnected-(U1-VBUS-Pad14)")
@@ -4989,6 +4989,17 @@
 		(at 122.4 110.75 0)
 		(layer "F.SilkS")
 		(uuid "753df08f-fdc2-5643-a353-3d3ad86fe9d6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "< USB"
+		(at 103.6 101.2 0)
+		(layer "F.SilkS")
+		(uuid "4ee63a12-84c4-4515-8120-f929654d685f")
 		(effects
 			(font
 				(size 1 1)
