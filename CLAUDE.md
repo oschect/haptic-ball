@@ -76,7 +76,7 @@ JP1 picks where the motor rail gets its power. Bridge exactly one side:
 - USB-only build: bridge 3V3 to centre. The motor runs from the XIAO's 3.3 V regulator. The charger's 4.2 V stays on `BAT_SW`, which goes nowhere.
 - Battery build: bridge BAT to centre. The motor rail is the switched battery.
 
-Never bridge both sides: that ties the charger and battery (up to 4.2 V) to the 3.3 V rail and can kill the ESP32-C3. The old 2-pad JP1 had this problem even with no battery fitted, because BAT+ sat on the motor rail. Silkscreen beside JP1: `USB | BAT` labels on the side pads and "bridge ONE side".
+Never bridge both sides: that ties the charger and battery (up to 4.2 V) to the 3.3 V rail and can kill the ESP32-C3. The old 2-pad JP1 had this problem even with no battery fitted, because BAT+ sat on the motor rail. Silkscreen: `USB` and `BAT` under the side pads on the top, and "JP1: bridge ONE side" on the bottom, since the top beside JP1 has no room for it.
 
 Battery polarity: no battery bought yet, so the board sets the convention (J1 pin 1 is +) and the battery has to match it. Hobby LiPos don't agree on which side of a JST-PH plug is red. Before first plug-in, check the red lead lines up with the + on the silkscreen. If it doesn't, pop the two crimps out of the housing and swap them. Reversed, the battery feeds straight into the XIAO's charger backwards.
 
@@ -96,7 +96,7 @@ Rev A is placed and routed (Claude did it at Oliver's request, Nov 2026; DRC has
 - JP1 (24.0, 8.4): 3V3 left, VBAT_SW centre, BAT_SW right. Silkscreen `USB` and `BAT` under it.
 - SW1 wire pads (26.0, 13.0) and (23.46, 13.0). The switch itself mounts in the capsule wall. Any 0.5 A or better SPST or SPDT works; this replaced the on-board SK12D07VG4 because it had no datasheet and didn't fit.
 - Under U1: R1 (6.85, 11.4), C1 (4.6, 11.9), R2 (4.6, 13.65), R5 (3.4, 16.8), C2 (5.0, 16.8). VBAT_SENSE runs down x 6.85 to A2, left of the BAT- hole.
-- Bottom side: C3 (25.6, 9.2), 1210, joined to a VBAT_SW via at (24.0, 9.6) by a short trace. Test pads sit on vias on their nets: TP1 3V3 (11.5, 8.4), TP2 GND (14.5, 13.5), TP3 VBAT_SW (19.0, 10.2), TP4 GATE (21.075, 2.25), TP5 FSR_SIG (15.0, 21.6). Board name, test pad labels, the USB marker and "JP1: bridge ONE side" are on the bottom silkscreen.
+- Bottom side: C3 (25.6, 9.2), 1210, joined to a VBAT_SW via at (24.0, 9.6) by a short trace. TP1 3V3 (11.5, 8.4), TP3 VBAT_SW (19.0, 10.2), TP4 GATE (21.075, 2.25) and TP5 FSR_SIG (15.0, 21.6) sit on vias on their nets. TP2 GND (14.5, 13.5) has no via: it sits directly on the bottom GND pour. Board name, test pad labels, the USB marker and "JP1: bridge ONE side" are on the bottom silkscreen.
 - 3V3 has two branches: 0.6 mm from the 3V3 pin to JP1 (carries motor current in the USB build), and a 0.3 mm feed around the left and bottom edges to J3 (FSR divider, under 1 mA).
 - Reference designators are on the fab layer, not the silkscreen. Most parts sit under the XIAO and there was no room to label the rest cleanly.
 
@@ -104,12 +104,12 @@ If the real footprints don't fit these positions, show Oliver the conflict and o
 
 ### Routing rules
 
-- Bottom layer: one solid GND pour. Stitch top-side grounds to it with vias next to Q1's source and next to J1.
+- Bottom layer: one solid GND pour. Stitch top-side grounds to it with vias next to Q1's source. J1's GND pin is through-hole, so it joins the pour directly and needs no via.
 - Motor loop: J2, D1 and Q1's drain within about 5 mm of each other. Q1's source goes straight down to the pour through two vias.
 - Widths: 0.6 mm for `VBAT_SW`, `BAT_RAW`, `BAT_SW`, `MOTOR_N`, `GND` and `3V3` (3V3 feeds the motor in the USB-only build). These are the Power net class in the project file; KiCad names the nets with a leading `/`, so the patterns are `/VBAT_SW` and so on. 0.25 mm for signals. 0.2 mm clearance. Vias 0.3 mm drill on 0.6 mm pads. 0.5 mm copper to board edge.
 - Keep `FSR_SIG` and `VBAT_SENSE` away from motor traces. Never run them alongside.
 - Route by hand. Don't use the autorouter: the board is tiny and the motor loop needs deliberate placement.
-- Silkscreen: + and - at every connector, a USB edge marker, JP1 labels as above, board name and revision (`haptic-plush rev A`). Text at least 1 mm tall, 0.15 mm line.
+- Silkscreen: + and - at J1 and J2. J3 has no ground pin (3V3 and FSR signal), so it gets + and S instead. Also a USB edge marker, JP1 labels as above, board name and revision (`haptic-plush rev A`). Text at least 1 mm tall, 0.15 mm line.
 
 ### JLCPCB specifics
 
