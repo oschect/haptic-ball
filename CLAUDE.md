@@ -132,11 +132,13 @@ If the real footprints don't fit these positions, show Oliver the conflict and o
 ```
 hardware.py, squeeze_detect.py, squeeze_buzz.py, ...   firmware (MicroPython)
 bench/                                                  bench test scripts
-enclosure/                                              OpenSCAD capsule
+enclosure/                                              OpenSCAD capsule (not started)
 hardware/pcb/                                           KiCad project
 hardware/pcb/lib/                                       vendored symbols and footprints
 hardware/pcb/fab/                                       generated outputs (gitignored)
 ```
+
+`hardware.py` and `squeeze_buzz.py` are on the `hardware-wiring` branch (PR #1) and reach `pcb` once that merges. PR #1 also adds `motor_test.py` and `battery_test.py` at the repo root; move them into `bench/` after the merge. Bench scripts run from the computer with `mpremote run bench/<file>`, and import `hardware` from the board, so `hardware.py` has to be copied there first.
 
 ## PCB workflow and checkpoints
 
