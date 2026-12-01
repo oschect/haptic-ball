@@ -16,4 +16,5 @@ hardware/pcb/fab/
 *-backups/
 *.kicad_prl
 fp-info-cache
+.history/
 *.lck
