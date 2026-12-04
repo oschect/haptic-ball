@@ -26,7 +26,7 @@ Current phase: designing a custom PCB in KiCad to replace the breadboard rig, fa
 
 - Avoid strapping pins GPIO2, 8 and 9, ADC2 (GPIO5) and GPIO21 (UART TX) for anything new.
 - ADC at 11 dB attenuation reads up to about 2.8 V and is accurate to about 2.5 V. Keep both analog nodes under 2.5 V in normal use.
-- Squeeze thresholds from bench Test 1 with R_FSR = 10k: press 600 mV, release 300 mV, hard 2400 mV. Fill depth between cloth and FSR matters more than the resistor value.
+- Squeeze thresholds from bench Test 1 with R_FSR = 10k: press 600 mV, release 300 mV, hard 2400 mV. Placeholders until retuned with the FSR inside the plush. They live in `hardware.py` (`PRESS_MV`, `RELEASE_MV`, `HARD_MV`, `strength()`), shared by `squeeze_buzz.py` and `plush.py`. Fill depth between cloth and FSR matters more than the resistor value.
 
 XIAO header layout, top view, USB-C pointing left. Rows are 15.24 mm apart, 2.54 mm pitch:
 
@@ -125,7 +125,7 @@ A second board for quick turnaround on the campus Othermill v2 (Bantam Tools sof
 Rev M1 (39 × 24 mm, 0.4 mm clearance, 0.5 mm copper to edge) was milled twice in Dec 2026. It is kept in `archive/` (not used by the project). What went wrong and what M2 changes because of it:
 - The milling tore up copper near the board edge on both boards. The 3V3 rail ran 0.55 mm from the edge, leaving a 0.15 mm sliver between its groove and the outline cut, and it was destroyed. M2 keeps copper 1.5 mm from the edge and no trace runs along an edge.
 - The 1/64" end mill (0.397 mm) fit every 0.40 mm gap, so the software never used the finer bit, and the gaps had no margin for wobble or burrs. M2 uses 0.6 mm clearance.
-- Mill setup lessons: the tape (about 0.12 mm) goes in the material Z offset, not the thickness. Trace depth 0.1 mm (0.2 mm tore the copper). Leave "Use Detail Tool Everywhere" off. Material probing doesn't work with the blank on tape (no electrical path to the bed), so enter thickness by hand. Holes and outline stopped just short of cutting through in places; next time add 0.1 mm to the thickness and take 0.1 mm off the Z offset. The mill streams G-code over USB, so the computer must stay awake (`caffeinate -di`) and connected for the whole job. Use single-sided FR-1: a double-sided blank's back copper shorts every pin and has to be peeled off.
+- Mill setup lessons: the tape goes in the material Z offset, not the thickness. The lab tape is about 1 mm thick, measured by Oliver (thick, likely foam, so it can compress and leave depth uneven; thin non-foam tape would cut more evenly). Trace depth 0.1 mm (0.2 mm tore the copper). Leave "Use Detail Tool Everywhere" off. Material probing doesn't work with the blank on tape (no electrical path to the bed), so enter thickness by hand. Holes and outline stopped just short of cutting through in places; next time add 0.1 mm to the thickness and take 0.1 mm off the Z offset. The mill streams G-code over USB, so the computer must stay awake (`caffeinate -di`) and connected for the whole job. The lab only has double-sided blanks, so peel the back copper off after milling and before testing or soldering: left on, it shorts every pin. Check the stock is FR-1, since FR-4 copper barely peels.
 - Don't sand milled copper. Scrape burrs with a knife.
 
 M2 setup (Dec 2026): board 45 × 30 mm (Oliver's limit), 1 mm corners. Rules 0.6 mm clearance, 0.6 mm signal, 1.0 mm Power class, 1.5 mm copper to edge, 0.7 mm minimum hole. XIAO BAT pads narrowed to 1.3 × 2.4 mm so their gap is 0.6 mm. Tracks were cleared and parts parked: the XIAO and the parts under it stay at the left edge (its USB-C must overhang the edge), everything right of the XIAO moved 3 mm right and the JSTs 6 mm so they stay at the right edge. Oliver places and routes. Remaining DRC at handover: six clearance clashes in the motor corner (R1, R3, C3, SW1, TP3) and 33 unrouted.
@@ -149,10 +149,16 @@ Made Dec 2026 at Oliver's request to simplify: a copy of M2 with no battery opti
 - `hardware.py` runs unmodified with `FIXED_SUPPLY_V = 3.3`. GPIO4 (A2) floats, so `battery_v()` reads noise.
 - The XIAO footprint keeps its BAT pads (unconnected, no jumper group) because KiCad's parity check needs a pad for every symbol pin. They mill as two spare holes.
 - One GND island from pin 13: up to a GND bus 3.6 mm in from the top edge (TP2, R4, Q1 source), and down into the pocket under the XIAO for R5, C2 and C3.
-- 3V3 leaves pin 12 down into the pocket, runs right at y 110.9 (C3, D1 cathode), then down a spine at x 142 under the JST bodies to J2 + and J3 pin 1 (TP1 on the spine).
-- D10 runs right at y 109.3 to R3. FSR_SIG goes from A1 down and along y 125.6 (TP5), then up to J3 pin 2, far from the motor.
+- 3V3 leaves pin 12 down into the pocket, runs right at y 112.4 (C3, D1 cathode), then down a spine at x 142 under the JST bodies to J2 + and J3 pin 1 (TP1 on the spine).
+- D10 runs right at y 110.05 to R3. FSR_SIG goes from A1 down and along y 125.6 (TP5), then up to J3 pin 2, far from the motor.
 - Motor corner: Q1 (130, 105), D1 (135.3, 107.5), R3 (123.5, 108.6), R4 (124.5, 105.5), TP4 (129, 108.3). Pocket: C3 (108.6, 113.47), R5 (105.44, 117.05), C2 (102.6, 117.06).
-- Same rules and mill notes as M2. Outputs in `hardware/pcb-usb/fab/` (gitignored): B.Cu and Edge.Cuts Gerbers and the drill file.
+- Traces widened Dec 2026 after the milled copper peeled: every track is 1.2 to 2.0 mm, as wide as 0.6 mm clearance allows (widest that passed DRC, stepped down where it clashed). Narrowest gaps 0.6 mm at the J2 and J3 pads.
+- Pads enlarged Dec 2026 after the header and JST rings tore off during milling (the up-cut bit lifts small rings, and the narrow sides were only 0.35 and 0.22 mm): XIAO header pads 1.9 × 3.2 mm (was 1.7 × 2.6, 1.9 is the most a 2.54 mm pitch allows with 0.6 mm gaps), JST pads 1.4 × 2.6 (was 1.2 × 1.75), in `lib/haptic_plush_1l.pretty/JST_PH_S2B-PH-K-1L`. The unused BAT pads shrank to 1.2 × 1.6 to make room. This footprint library is separate from M2's, so M2 is unchanged.
+- Same rules and mill notes as M2. Outputs in `hardware/pcb-usb/fab/` (gitignored): B.Cu and Edge.Cuts Gerbers and the drill file, plus mirrored copies for Bantam (`haptic-plush-usb-MIRRORED-Top.gtl`, `-MIRRORED-Edge_Cuts.gm1`, `-MIRRORED.drl`), flipped left to right about x 122.5 so the outline stays put. Bantam reads the layer from the extension, so the copper has to be `.gtl`.
+
+## Enclosure (`enclosure/`)
+
+Rounded two-part box for the USB-only board (Dec 2026, Oliver's choices: FDM PLA/PETG, coin motor glued in a ring on the lid's inner face, rounded box). About 61 x 35 x 18 mm closed. Base holds the board on 1 mm rails under its edges (copper keeps 1.5 mm clear); lid ribs clamp the board's long edges, snap ridges hold the lid. USB-C opening lines up with the XIAO port, FSR lead leaves through a notch at J3. Fit was checked by intersecting the case with KiCad's STL export of the board plus blocks for the XIAO and mated plugs: only zero-volume contact at the rails. Unverified assumptions, all parameters in the .scad: motor diameter 12 mm, XIAO on a 2.5 mm header spacer (USB-C centre 6.7 mm above the board bottom), 9 mm for mated plugs. OpenSCAD is the Homebrew `openscad@snapshot` cask (the stable cask fails Gatekeeper) and must run outside the sandbox, which hides the CPU feature check Qt needs.
 
 ## Tooling
 
@@ -168,7 +174,7 @@ Made Dec 2026 at Oliver's request to simplify: a copy of M2 with no battery opti
 ```
 hardware.py, squeeze_detect.py, squeeze_buzz.py, ...   firmware (MicroPython)
 bench/                                                  bench test scripts
-enclosure/                                              OpenSCAD capsule (not started)
+enclosure/                                              OpenSCAD case for the USB-only board, STLs in enclosure/ors_enclosure_stl/
 hardware/pcb/                                           KiCad project
 hardware/pcb/lib/                                       vendored symbols and footprints
 hardware/pcb/fab/                                       generated outputs (gitignored)
