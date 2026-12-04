@@ -2717,7 +2717,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+		(property "Footprint" "haptic_plush_1l:JST_PH_S2B-PH-K-1L"
 			(at 127 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -2956,7 +2956,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+		(property "Footprint" "haptic_plush_1l:JST_PH_S2B-PH-K-1L"
 			(at 127 121.92 0)
 			(hide yes)
 			(show_name no)

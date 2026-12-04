@@ -94,7 +94,7 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+	(footprint "haptic_plush_1l:JST_PH_S2B-PH-K-1L"
 		(layer "F.Cu")
 		(uuid "64e0ffb0-b755-4b0d-8a46-690582b900d5")
 		(at 139.55 108 90)
@@ -494,7 +494,7 @@
 		)
 		(pad "1" thru_hole roundrect
 			(at 0 0 90)
-			(size 1.2 1.75)
+			(size 1.4 2.6)
 			(drill 0.75)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -506,7 +506,7 @@
 		)
 		(pad "2" thru_hole oval
 			(at 2 0 90)
-			(size 1.2 1.75)
+			(size 1.4 2.6)
 			(drill 0.75)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -809,7 +809,7 @@
 		)
 		(pad "1" thru_hole oval
 			(at 7.62 -7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -820,7 +820,7 @@
 		)
 		(pad "2" thru_hole oval
 			(at 5.08 -7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -831,7 +831,7 @@
 		)
 		(pad "3" thru_hole oval
 			(at 2.54 -7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -842,7 +842,7 @@
 		)
 		(pad "4" thru_hole oval
 			(at 0 -7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -853,7 +853,7 @@
 		)
 		(pad "5" thru_hole oval
 			(at -2.54 -7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -864,7 +864,7 @@
 		)
 		(pad "6" thru_hole oval
 			(at -5.08 -7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -875,7 +875,7 @@
 		)
 		(pad "7" thru_hole oval
 			(at -7.62 -7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -886,7 +886,7 @@
 		)
 		(pad "8" thru_hole oval
 			(at -7.62 7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -897,7 +897,7 @@
 		)
 		(pad "9" thru_hole oval
 			(at -5.08 7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -908,7 +908,7 @@
 		)
 		(pad "10" thru_hole oval
 			(at -2.54 7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -919,7 +919,7 @@
 		)
 		(pad "11" thru_hole oval
 			(at 0 7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -930,7 +930,7 @@
 		)
 		(pad "12" thru_hole oval
 			(at 2.54 7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -941,7 +941,7 @@
 		)
 		(pad "13" thru_hole oval
 			(at 5.08 7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -952,7 +952,7 @@
 		)
 		(pad "14" thru_hole oval
 			(at 7.62 7.62 180)
-			(size 1.7 2.6)
+			(size 1.9 3.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -963,7 +963,7 @@
 		)
 		(pad "21" thru_hole oval
 			(at 0.386 -4.445 180)
-			(size 1.3 2.4)
+			(size 1.2 1.6)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -974,7 +974,7 @@
 		)
 		(pad "22" thru_hole oval
 			(at 2.291 -4.445 180)
-			(size 1.3 2.4)
+			(size 1.2 1.6)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -985,7 +985,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+	(footprint "haptic_plush_1l:JST_PH_S2B-PH-K-1L"
 		(layer "F.Cu")
 		(uuid "8cb4959e-f8af-408a-b8f3-b15471863f3f")
 		(at 139.55 124 90)
@@ -1385,7 +1385,7 @@
 		)
 		(pad "1" thru_hole roundrect
 			(at 0 0 90)
-			(size 1.2 1.75)
+			(size 1.4 2.6)
 			(drill 0.75)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -1397,7 +1397,7 @@
 		)
 		(pad "2" thru_hole oval
 			(at 2 0 90)
-			(size 1.2 1.75)
+			(size 1.4 2.6)
 			(drill 0.75)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -3349,7 +3349,7 @@
 	(segment
 		(start 105.44 107.044)
 		(end 105.44 103.4)
-		(width 1)
+		(width 1.8)
 		(layer "B.Cu")
 		(net "/GND")
 		(uuid "997c8909-31c3-40b2-ad06-4e780a5daae3")
@@ -3357,7 +3357,7 @@
 	(segment
 		(start 105.44 103.4)
 		(end 128.5 103.4)
-		(width 1)
+		(width 1.2)
 		(layer "B.Cu")
 		(net "/GND")
 		(uuid "edb3f593-4bee-4267-be3e-136e888e920d")
@@ -3365,7 +3365,7 @@
 	(segment
 		(start 128.5 103.4)
 		(end 128.5 104.05)
-		(width 1)
+		(width 1.2)
 		(layer "B.Cu")
 		(net "/GND")
 		(uuid "e3c1f790-3352-4b88-994e-a33e7814c286")
@@ -3373,7 +3373,7 @@
 	(segment
 		(start 122.95 103.4)
 		(end 122.95 105.5)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/GND")
 		(uuid "fc603021-eaf8-4e54-9181-961ce65c1908")
@@ -3381,7 +3381,7 @@
 	(segment
 		(start 105.44 107.044)
 		(end 105.44 115.5)
-		(width 1)
+		(width 1.8)
 		(layer "B.Cu")
 		(net "/GND")
 		(uuid "089f9fa7-aec1-4581-b4ae-e82affb7a670")
@@ -3389,7 +3389,7 @@
 	(segment
 		(start 105.44 115.5)
 		(end 102.6 115.5)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/GND")
 		(uuid "6598dc5c-da37-4feb-a4ea-e18aa171ee56")
@@ -3397,7 +3397,7 @@
 	(segment
 		(start 105.44 115.5)
 		(end 108.6 115.5)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/GND")
 		(uuid "b0ea9471-d4c4-49fa-b976-37782d77eae7")
@@ -3405,31 +3405,31 @@
 	(segment
 		(start 108.6 115.5)
 		(end 108.6 115.03)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/GND")
 		(uuid "df4022ff-e6f4-453f-a384-01a55f5ec038")
 	)
 	(segment
 		(start 107.98 107.044)
-		(end 107.98 110.9)
-		(width 1)
+		(end 107.98 112.4)
+		(width 1.8)
 		(layer "B.Cu")
 		(net "/3V3")
 		(uuid "8b722c42-f33f-4c7b-9a2d-752d391b2685")
 	)
 	(segment
-		(start 107.98 110.9)
-		(end 142 110.9)
-		(width 1)
+		(start 107.98 112.4)
+		(end 142 112.4)
+		(width 1.6)
 		(layer "B.Cu")
 		(net "/3V3")
 		(uuid "17a03f23-bb7a-43e9-a683-37326a1ece9f")
 	)
 	(segment
-		(start 142 110.9)
+		(start 142 112.4)
 		(end 142 108)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/3V3")
 		(uuid "f9429622-5b31-456c-81ed-f5c5517a85a2")
@@ -3437,13 +3437,13 @@
 	(segment
 		(start 142 108)
 		(end 139.55 108)
-		(width 1)
+		(width 1.4)
 		(layer "B.Cu")
 		(net "/3V3")
 		(uuid "0574e95c-dbad-4b47-9ffa-13b4769a7133")
 	)
 	(segment
-		(start 142 110.9)
+		(start 142 112.4)
 		(end 142 124)
 		(width 1)
 		(layer "B.Cu")
@@ -3453,23 +3453,23 @@
 	(segment
 		(start 142 124)
 		(end 139.55 124)
-		(width 1)
+		(width 1.4)
 		(layer "B.Cu")
 		(net "/3V3")
 		(uuid "46f89277-db3a-4b34-944d-bc392c0e3088")
 	)
 	(segment
-		(start 108.6 110.9)
+		(start 108.6 112.4)
 		(end 108.6 111.905)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/3V3")
 		(uuid "088937a6-e503-49a3-9c43-c503a4bd0e8e")
 	)
 	(segment
-		(start 135.3 110.9)
+		(start 135.3 112.4)
 		(end 135.3 110)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/3V3")
 		(uuid "d16cd8a7-1f15-4525-965d-f9f10c26f0ea")
@@ -3477,7 +3477,7 @@
 	(segment
 		(start 131.5 105)
 		(end 135.3 105)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/MOTOR_N")
 		(uuid "e6aa3d7c-0700-4d37-a4e4-e0e216ce3b7d")
@@ -3485,7 +3485,7 @@
 	(segment
 		(start 135.3 105)
 		(end 136.3 106)
-		(width 1)
+		(width 2)
 		(layer "B.Cu")
 		(net "/MOTOR_N")
 		(uuid "4bf563cb-c37f-4c6a-ac63-aa0a916a4f64")
@@ -3493,31 +3493,31 @@
 	(segment
 		(start 136.3 106)
 		(end 139.55 106)
-		(width 1)
+		(width 1.4)
 		(layer "B.Cu")
 		(net "/MOTOR_N")
 		(uuid "baf6c428-2dc1-4524-9842-2b3e284eb2f3")
 	)
 	(segment
 		(start 110.52 107.044)
-		(end 110.52 109.3)
-		(width 0.6)
+		(end 110.52 110.05)
+		(width 1.6)
 		(layer "B.Cu")
 		(net "/MOTOR_PWM")
 		(uuid "d56b8b44-6193-4de2-a6a0-c446c46f174b")
 	)
 	(segment
-		(start 110.52 109.3)
-		(end 121.95 109.3)
-		(width 0.6)
+		(start 110.52 110.05)
+		(end 121.95 110.05)
+		(width 1.6)
 		(layer "B.Cu")
 		(net "/MOTOR_PWM")
 		(uuid "a4776bfb-72f3-494a-b678-a43d63c694e2")
 	)
 	(segment
-		(start 121.95 109.3)
+		(start 121.95 110.05)
 		(end 121.95 108.6)
-		(width 0.6)
+		(width 1.6)
 		(layer "B.Cu")
 		(net "/MOTOR_PWM")
 		(uuid "a1e78357-7f3d-481d-9adf-569d08b43480")
@@ -3525,7 +3525,7 @@
 	(segment
 		(start 125.05 108.6)
 		(end 126.05 105.5)
-		(width 0.6)
+		(width 1.4)
 		(layer "B.Cu")
 		(net "/GATE")
 		(uuid "2742275f-4fd5-4e91-96bc-6c313ed4dd13")
@@ -3533,7 +3533,7 @@
 	(segment
 		(start 126.05 105.5)
 		(end 128.5 105.95)
-		(width 0.6)
+		(width 1.2)
 		(layer "B.Cu")
 		(net "/GATE")
 		(uuid "e1569298-2cf5-4712-b176-566002d8d4f8")
@@ -3541,7 +3541,7 @@
 	(segment
 		(start 129 108.3)
 		(end 128.5 105.95)
-		(width 0.6)
+		(width 1.2)
 		(layer "B.Cu")
 		(net "/GATE")
 		(uuid "74544bc0-35e6-477a-adea-d5b68191a10d")
@@ -3549,7 +3549,7 @@
 	(segment
 		(start 105.44 122.284)
 		(end 105.44 118.6)
-		(width 0.6)
+		(width 1.8)
 		(layer "B.Cu")
 		(net "/FSR_SIG")
 		(uuid "6e5db373-15de-4386-b52a-d58237d48b5e")
@@ -3557,7 +3557,7 @@
 	(segment
 		(start 105.44 118.6)
 		(end 102.6 118.6)
-		(width 0.6)
+		(width 2)
 		(layer "B.Cu")
 		(net "/FSR_SIG")
 		(uuid "f396c4d6-190a-4bb9-99e7-77653126e015")
@@ -3565,7 +3565,7 @@
 	(segment
 		(start 105.44 122.284)
 		(end 105.44 125.6)
-		(width 0.6)
+		(width 1.8)
 		(layer "B.Cu")
 		(net "/FSR_SIG")
 		(uuid "95074fc7-2dd7-4374-b30d-32693de1e040")
@@ -3573,7 +3573,7 @@
 	(segment
 		(start 105.44 125.6)
 		(end 136.5 125.6)
-		(width 0.6)
+		(width 2)
 		(layer "B.Cu")
 		(net "/FSR_SIG")
 		(uuid "96644e64-09b6-4f7b-b6e1-630764217bc3")
@@ -3581,7 +3581,7 @@
 	(segment
 		(start 136.5 125.6)
 		(end 136.5 122)
-		(width 0.6)
+		(width 2)
 		(layer "B.Cu")
 		(net "/FSR_SIG")
 		(uuid "48da8d27-7f2a-4d88-9cd0-a4d871f5d406")
@@ -3589,7 +3589,7 @@
 	(segment
 		(start 136.5 122)
 		(end 139.55 122)
-		(width 0.6)
+		(width 1.4)
 		(layer "B.Cu")
 		(net "/FSR_SIG")
 		(uuid "0c4e4a26-b874-4549-8af7-04cd2021f4db")
