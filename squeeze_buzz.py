@@ -7,11 +7,8 @@
 # same structure, because it also has to check for MQTT messages.
 
 import time
-from hardware import Motor, fsr_mv, MIN_LEVEL
+from hardware import Motor, fsr_mv, strength, PRESS_MV, RELEASE_MV
 
-PRESS_MV = 400     # same thresholds as squeeze_detect.py
-RELEASE_MV = 200
-HARD_MV = 2000     # squeeze this hard (or more) gives full strength
 BUZZ_MS = 250
 SUPPLY_CHECK_MS = 10_000
 
@@ -19,12 +16,6 @@ m = Motor()
 armed = True
 buzz_end = None
 last_supply = time.ticks_ms()
-
-
-def strength(mv):
-    frac = (mv - PRESS_MV) / (HARD_MV - PRESS_MV)
-    frac = max(0.0, min(1.0, frac))
-    return MIN_LEVEL + frac * (1.0 - MIN_LEVEL)
 
 
 while True:

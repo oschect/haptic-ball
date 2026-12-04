@@ -30,6 +30,12 @@ PWM_FREQ = 20000      # above hearing range, so the motor doesn't whine
 KICK_MS = 30          # full rated voltage for this long to get the motor spinning
 MIN_LEVEL = 0.3       # lowest level that keeps it spinning; find it with bench/motor_test.py
 
+# Squeeze thresholds on the FSR divider. Placeholders from bench Test 1;
+# retune with bench/fsr_cal.py once the FSR is inside the plush.
+PRESS_MV = 600        # a squeeze starts above this
+RELEASE_MV = 300      # and must drop below this before the next one counts
+HARD_MV = 2400        # this hard or more gives full strength
+
 fsr_adc = ADC(Pin(FSR_PIN), atten=ADC.ATTN_11DB)
 batt_adc = ADC(Pin(BATT_PIN), atten=ADC.ATTN_11DB)
 
@@ -43,6 +49,13 @@ def _avg_uv(adc, n):
 
 def fsr_mv(n=8):
     return _avg_uv(fsr_adc, n) / 1000
+
+
+def strength(mv):
+    """Squeeze reading in mV to a motor level, MIN_LEVEL at PRESS_MV up to 1 at HARD_MV."""
+    frac = (mv - PRESS_MV) / (HARD_MV - PRESS_MV)
+    frac = max(0.0, min(1.0, frac))
+    return MIN_LEVEL + frac * (1.0 - MIN_LEVEL)
 
 
 def battery_v(n=16):
