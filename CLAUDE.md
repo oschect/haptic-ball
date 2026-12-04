@@ -118,6 +118,42 @@ If the real footprints don't fit these positions, show Oliver the conflict and o
 - Outputs go in `hardware/pcb/fab/`: Gerbers and drill zipped, BOM CSV (Comment, Designator, Footprint, LCSC Part #) and CPL CSV (Designator, Mid X, Mid Y, Layer, Rotation).
 - SOT-23 and SOD-123 rotations often come out wrong in JLCPCB's preview. List Q1 and D1 as things for Oliver to check in the preview before paying.
 
+### Milled one-layer variant (`hardware/pcb-1layer/`, rev M2)
+
+A second board for quick turnaround on the campus Othermill v2 (Bantam Tools software 2.5). Same circuit and net names as rev A; rev A stays as the JLCPCB board.
+
+Rev M1 (39 × 24 mm, 0.4 mm clearance, 0.5 mm copper to edge) was milled twice in Dec 2026. It is kept in `archive/` (not used by the project). What went wrong and what M2 changes because of it:
+- The milling tore up copper near the board edge on both boards. The 3V3 rail ran 0.55 mm from the edge, leaving a 0.15 mm sliver between its groove and the outline cut, and it was destroyed. M2 keeps copper 1.5 mm from the edge and no trace runs along an edge.
+- The 1/64" end mill (0.397 mm) fit every 0.40 mm gap, so the software never used the finer bit, and the gaps had no margin for wobble or burrs. M2 uses 0.6 mm clearance.
+- Mill setup lessons: the tape (about 0.12 mm) goes in the material Z offset, not the thickness. Trace depth 0.1 mm (0.2 mm tore the copper). Leave "Use Detail Tool Everywhere" off. Material probing doesn't work with the blank on tape (no electrical path to the bed), so enter thickness by hand. Holes and outline stopped just short of cutting through in places; next time add 0.1 mm to the thickness and take 0.1 mm off the Z offset. The mill streams G-code over USB, so the computer must stay awake (`caffeinate -di`) and connected for the whole job. Use single-sided FR-1: a double-sided blank's back copper shorts every pin and has to be peeled off.
+- Don't sand milled copper. Scrape burrs with a knife.
+
+M2 setup (Dec 2026): board 45 × 30 mm (Oliver's limit), 1 mm corners. Rules 0.6 mm clearance, 0.6 mm signal, 1.0 mm Power class, 1.5 mm copper to edge, 0.7 mm minimum hole. XIAO BAT pads narrowed to 1.3 × 2.4 mm so their gap is 0.6 mm. Tracks were cleared and parts parked: the XIAO and the parts under it stay at the left edge (its USB-C must overhang the edge), everything right of the XIAO moved 3 mm right and the JSTs 6 mm so they stay at the right edge. Oliver places and routes. Remaining DRC at handover: six clearance clashes in the motor corner (R1, R3, C3, SW1, TP3) and 33 unrouted.
+
+Carried over from M1:
+- Copper on B.Cu only. KiCad boards need an even copper count, so F.Cu exists but `haptic-plush-1l.kicad_dru` forbids tracks and zones on it, forbids vias, and flags SMD pads left on top. Don't send the F.Cu Gerber to the mill.
+- XIAO, JSTs, SW1 pads and JP1 go on the top side and are soldered from the bottom. All SMD parts go on the bottom. Holes are unplated, so every joint is on the bottom pad only.
+- No ground pour. GND is a routed trace. Where nets must cross, use a 1206 0 Ω resistor or a wire link on top.
+- Footprints are larger for hand soldering: 1206 hand-solder R and C (C3 1210), D1 SS14 in SMA (replaces B5819W, same job), Q1 SOT-23 hand-solder, 2 mm test pads. JP1 is a 1x03 2.54 mm header: a shunt can only bridge one side, which removes the "bridge both" risk. A wire link on the pads works too. Shunt on 3V3 and centre for the USB build.
+- U1 uses `haptic_plush_1l:XIAO-ESP32-C3-DIP-BAT-1L`: oval 1.7 × 2.6 mm header pads, oval BAT pads, courtyard over the whole module. BAT pads: solder a short wire to each XIAO BAT pad, pass it through the hole and solder it underneath.
+- SW1 uses `Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm` (Oliver's choice): its 2.5 mm pad gap lets one trace pass between the switch pads.
+- Two separate grounds on the copper: the FSR divider uses pin 13, everything else uses BAT- (pad 22). The XIAO joins them inside the module. The footprint declares pads 13 and 22 as a jumper pad group so DRC knows.
+- No LCSC fields: these parts are bought and soldered by hand. The symbol library is shared with rev A (`../pcb/lib`).
+- Output for the mill: Gerbers (B.Cu, Edge.Cuts) and the drill file. Oliver mirrors them himself before import (`haptic-plush-MIRRORED-*`), so the files go in as a top layer.
+
+### USB-only milled board (`hardware/pcb-usb/`, rev U1)
+
+Made Dec 2026 at Oliver's request to simplify: a copy of M2 with no battery option. Placed and routed by Claude at his request. DRC 0 violations, 0 unconnected, 0 parity; ERC 0. Every net checked as one island from the exported Gerber, smallest gap 0.6 mm, no copper within 1.5 mm of the edge. M2 in `hardware/pcb-1layer/` is untouched.
+
+- Removed J1, SW1, JP1, R1, R2, C1, TP3. The motor rail is 3V3: J2 +, D1 cathode and C3 sit on the 3V3 net. Six nets: 3V3, GND, MOTOR_N, MOTOR_PWM, GATE, FSR_SIG.
+- `hardware.py` runs unmodified with `FIXED_SUPPLY_V = 3.3`. GPIO4 (A2) floats, so `battery_v()` reads noise.
+- The XIAO footprint keeps its BAT pads (unconnected, no jumper group) because KiCad's parity check needs a pad for every symbol pin. They mill as two spare holes.
+- One GND island from pin 13: up to a GND bus 3.6 mm in from the top edge (TP2, R4, Q1 source), and down into the pocket under the XIAO for R5, C2 and C3.
+- 3V3 leaves pin 12 down into the pocket, runs right at y 110.9 (C3, D1 cathode), then down a spine at x 142 under the JST bodies to J2 + and J3 pin 1 (TP1 on the spine).
+- D10 runs right at y 109.3 to R3. FSR_SIG goes from A1 down and along y 125.6 (TP5), then up to J3 pin 2, far from the motor.
+- Motor corner: Q1 (130, 105), D1 (135.3, 107.5), R3 (123.5, 108.6), R4 (124.5, 105.5), TP4 (129, 108.3). Pocket: C3 (108.6, 113.47), R5 (105.44, 117.05), C2 (102.6, 117.06).
+- Same rules and mill notes as M2. Outputs in `hardware/pcb-usb/fab/` (gitignored): B.Cu and Edge.Cuts Gerbers and the drill file.
+
 ## Tooling
 
 - KiCad 10 with `kicad-cli` on PATH (it lives in `/Applications/KiCad/KiCad.app/Contents/MacOS/`). Use it for ERC, DRC, netlist export, fab exports and renders (`kicad-cli pcb render`, `kicad-cli pcb export svg`) so Oliver can see the board without opening KiCad.
@@ -136,6 +172,8 @@ enclosure/                                              OpenSCAD capsule (not st
 hardware/pcb/                                           KiCad project
 hardware/pcb/lib/                                       vendored symbols and footprints
 hardware/pcb/fab/                                       generated outputs (gitignored)
+hardware/pcb-1layer/                                    milled one-layer variant (rev M2, M1 in archive/)
+hardware/pcb-usb/                                       milled USB-only board (rev U1)
 ```
 
 PR #1 (`hardware.py`, `squeeze_buzz.py`, `WIRING.md` and the motor and battery bench scripts) merged into `main` and then into `pcb` (Dec 2026); `motor_test.py` and `battery_test.py` now live in `bench/`. Bench scripts run from the computer with `mpremote run bench/<file>`, and import `hardware` from the board, so `hardware.py` has to be copied there first.

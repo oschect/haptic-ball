@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "haptic_plush_1l")(type "KiCad")(uri "${KIPRJMOD}/lib/haptic_plush_1l.pretty")(options "")(descr "Footprints for the milled one-layer board"))
+)

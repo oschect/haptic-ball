@@ -1,0 +1,16 @@
+(version 1)
+
+# Milled one-layer board: all copper is on B.Cu. F.Cu exists only because
+# KiCad boards have an even number of copper layers. Its Gerber is not milled.
+
+(rule "no copper routing on F.Cu"
+	(layer "F.Cu")
+	(constraint disallow track zone))
+
+(rule "no vias (nothing plates the holes)"
+	(constraint disallow via micro_via buried_via))
+
+(rule "SMD parts go on the bottom, copper side"
+	(layer "F.Cu")
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD'")
+	(constraint disallow pad))
