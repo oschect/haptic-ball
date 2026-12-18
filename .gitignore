@@ -20,3 +20,12 @@ hardware/pcb-usb/fab/
 fp-info-cache
 .history/
 *.lck
+
+# Claude Code: vendored skills (kicad-happy, copied from ~/src/kicad-happy)
+# and personal instructions stay local
+.claude/skills/
+CLAUDE.local.md
+
+# Generated KiCad reports and fab zips
+DRC.rpt
+*_fab.zip

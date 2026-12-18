@@ -4,25 +4,20 @@ Two Squishmallow plushies (3.5"), each with a XIAO ESP32-C3, an FSR 402 and an E
 
 Current phase: designing a custom PCB in KiCad to replace the breadboard rig, fabricated and assembled by JLCPCB.
 
-## How to work with Oliver
+## Working rules
 
-- He's a second-year Applied Math and Engineering student doing this to build skill. Explain the why behind each decision in a sentence or two, so he learns from it. Don't hand him bare instructions.
-- When a step is a good learning rep (routing one trace, reading a datasheet table, measuring a pad), offer to let him do it and then check his work.
-- Stop at the checkpoints listed under "PCB workflow" and wait for him. Don't run through the whole board in one go.
-- Writing style for anything he reads (chat, commit messages, comments, docs): plain and direct, like a person wrote it. No em dashes. No filler or hype.
-- He writes the Wi-Fi and MQTT code himself. Guide and review it, but don't write those layers for him. Never read, print or commit `creds.py` (gitignored, holds Wi-Fi details and the MQTT topic prefix).
-- Commit or push only when he asks. Work on the `pcb` branch.
+- Never read, print or commit `creds.py` (gitignored, holds Wi-Fi details and the MQTT topic prefix).
 - If something in this file looks wrong once you're in the details, say so instead of building around it. It has been wrong before.
 
 ## Firmware facts the board must respect
 
 `hardware.py` is the shared pin map and driver module. The board must let it run unmodified.
 
-| Function | XIAO pin | GPIO | Notes |
-|---|---|---|---|
-| FSR divider | A1 (D1) | 3 | `FSR_PIN = 3` |
-| Battery divider | A2 (D2) | 4 | `BATT_PIN = 4`, `DIVIDER_RATIO = 2.0` |
-| MOSFET gate | D10 | 10 | `MOTOR_PIN = 10`, 20 kHz PWM |
+| Function        | XIAO pin | GPIO | Notes                                     |
+| --------------- | -------- | ---- | ----------------------------------------- |
+| FSR divider     | A1 (D1)  | 3    | `FSR_PIN = 3`                           |
+| Battery divider | A2 (D2)  | 4    | `BATT_PIN = 4`, `DIVIDER_RATIO = 2.0` |
+| MOSFET gate     | D10      | 10   | `MOTOR_PIN = 10`, 20 kHz PWM            |
 
 - Avoid strapping pins GPIO2, 8 and 9, ADC2 (GPIO5) and GPIO21 (UART TX) for anything new.
 - ADC at 11 dB attenuation reads up to about 2.8 V and is accurate to about 2.5 V. Keep both analog nodes under 2.5 V in normal use.
@@ -46,26 +41,26 @@ Where the doc and this file disagree, this file wins (JP1 changed after the doc 
 
 Net names: `3V3`, `GND`, `BAT_RAW`, `BAT_SW`, `VBAT_SW` (motor rail), `MOTOR_N`, `MOTOR_PWM` (D10 to R3), `GATE` (R3 to Q1), `FSR_SIG`, `VBAT_SENSE`.
 
-| Ref | Part | Connections |
-|---|---|---|
-| U1 | XIAO ESP32-C3 on header pins | 3V3, GND, D10 to `MOTOR_PWM`, A1 to `FSR_SIG`, A2 to `VBAT_SENSE` |
-| BAT holes | 2 plated holes under the XIAO's BAT pads | BAT+ to `BAT_SW`, BAT- to `GND` |
-| J1 | Battery, JST-PH 2-pin right angle | 1 `BAT_RAW` (+), 2 `GND` |
-| SW1 | Off-board power switch (SPST, 0.5 A or more), wired to two 2.54 mm pads | pad 1 (square) `BAT_RAW`, pad 2 `BAT_SW` |
-| JP1 | 3-pad solder jumper, all open by default | pad A `3V3`, centre `VBAT_SW`, pad B `BAT_SW` |
-| J2 | Motor, JST-PH 2-pin right angle | 1 `VBAT_SW` (+), 2 `MOTOR_N` |
-| D1 | B5819W Schottky, SOD-123 | anode `MOTOR_N`, cathode `VBAT_SW` |
-| Q1 | AO3400A, SOT-23 (pin 1 G, 2 S, 3 D) | G `GATE`, S `GND`, D `MOTOR_N` |
-| R3 | 100 Ω 0603 | `MOTOR_PWM` to `GATE` |
-| R4 | 100k 0603 | `GATE` to `GND` |
-| J3 | FSR, JST-PH 2-pin right angle | 1 `3V3`, 2 `FSR_SIG` |
-| R5 | 10k 0603 (R_FSR) | `FSR_SIG` to `GND` |
-| C2 | 100 nF 0603, DNP | `FSR_SIG` to `GND` (only if noise Test 4 fails) |
-| R1 | 220k 0603 | `VBAT_SW` to `VBAT_SENSE` |
-| R2 | 220k 0603 | `VBAT_SENSE` to `GND` |
-| C1 | 100 nF 0603 | `VBAT_SENSE` to `GND` |
-| C3 | 100 µF bulk, 1210 ceramic footprint, bottom side, DNP | `VBAT_SW` to `GND` (only if reset Test 3 fails) |
-| TP1 to TP5 | 1.5 mm test pads, bottom side | `3V3`, `GND`, `VBAT_SW`, `GATE`, `FSR_SIG` |
+| Ref        | Part                                                                    | Connections                                                             |
+| ---------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| U1         | XIAO ESP32-C3 on header pins                                            | 3V3, GND, D10 to `MOTOR_PWM`, A1 to `FSR_SIG`, A2 to `VBAT_SENSE` |
+| BAT holes  | 2 plated holes under the XIAO's BAT pads                                | BAT+ to `BAT_SW`, BAT- to `GND`                                     |
+| J1         | Battery, JST-PH 2-pin right angle                                       | 1 `BAT_RAW` (+), 2 `GND`                                            |
+| SW1        | Off-board power switch (SPST, 0.5 A or more), wired to two 2.54 mm pads | pad 1 (square) `BAT_RAW`, pad 2 `BAT_SW`                            |
+| JP1        | 3-pad solder jumper, all open by default                                | pad A `3V3`, centre `VBAT_SW`, pad B `BAT_SW`                     |
+| J2         | Motor, JST-PH 2-pin right angle                                         | 1 `VBAT_SW` (+), 2 `MOTOR_N`                                        |
+| D1         | B5819W Schottky, SOD-123                                                | anode `MOTOR_N`, cathode `VBAT_SW`                                  |
+| Q1         | AO3400A, SOT-23 (pin 1 G, 2 S, 3 D)                                     | G `GATE`, S `GND`, D `MOTOR_N`                                    |
+| R3         | 100 Ω 0603                                                             | `MOTOR_PWM` to `GATE`                                               |
+| R4         | 100k 0603                                                               | `GATE` to `GND`                                                     |
+| J3         | FSR, JST-PH 2-pin right angle                                           | 1 `3V3`, 2 `FSR_SIG`                                                |
+| R5         | 10k 0603 (R_FSR)                                                        | `FSR_SIG` to `GND`                                                  |
+| C2         | 100 nF 0603, DNP                                                        | `FSR_SIG` to `GND` (only if noise Test 4 fails)                     |
+| R1         | 220k 0603                                                               | `VBAT_SW` to `VBAT_SENSE`                                           |
+| R2         | 220k 0603                                                               | `VBAT_SENSE` to `GND`                                               |
+| C1         | 100 nF 0603                                                             | `VBAT_SENSE` to `GND`                                               |
+| C3         | 100 µF bulk, 1210 ceramic footprint, bottom side, DNP                  | `VBAT_SW` to `GND` (only if reset Test 3 fails)                     |
+| TP1 to TP5 | 1.5 mm test pads, bottom side                                           | `3V3`, `GND`, `VBAT_SW`, `GATE`, `FSR_SIG`                    |
 
 No mounting holes (dropped Nov 2026): an M2 head needs about 2.5 mm to the edge and there was no room without growing the board. The capsule holds the board by its edges, so the enclosure design must include a slot or ledge for it. No motor-noise cap across J2 either: Oliver decided against it. If Test 4 shows brush noise, a 100 nF goes on the motor leads.
 
@@ -89,8 +84,7 @@ Known tradeoff, ask before changing: SW1 sits between the battery and the XIAO's
 - U1 body x 0 to 21, y 3 to 21. Header pin centres at x = 2.9 + 2.54k (k = 0 to 6), top row y = 4.38, bottom row y = 19.62. USB-C overhangs the left edge by about 1.5 mm.
 - BAT holes at (8.23, 16.45) for BAT- and (10.14, 16.45) for BAT+. Verified from Seeed's XIAO ESP32C3 v1.2 Eagle board file (pads are 2.03 × 1.02 mm, long side vertical, on the XIAO's underside). They are part of the U1 footprint (pads 22 and 21).
 - Under U1, in the 2.5 mm gap left by the header spacer: R5 and C2 near A1, R1, R2 and C1 near A2, in the strip y 14 to 18.3 between the BAT holes and the bottom header row. The BAT holes split that strip, so the parts go either side of x 7.4 to 11. Only parts under 2 mm tall go here, and nothing under the BAT pads. KiCad can't check the height limit: U1's courtyard only covers the header rows and BAT holes.
-Rev A is placed and routed (Claude did it at Oliver's request, Nov 2026; DRC has only the expected JST silkscreen-at-edge warnings). Edit the board in KiCad from here on. Final positions:
-
+  Rev A is placed and routed (Claude did it at Oliver's request, Nov 2026; DRC has only the expected JST silkscreen-at-edge warnings). Edit the board in KiCad from here on. Final positions:
 - Right edge, cables exiting right, all rotated 90 with pad 1 below pad 2: J2 motor pads at x 29.75, y 5.4 (+) and 3.4. J1 battery y 13.0 (+) and 11.0 (GND). J3 FSR y 20.6 (3V3) and 18.6 (FSR_SIG). J1 and J3 swapped from the original plan so the FSR signal runs along the bottom edge, as far from the motor as the board allows.
 - Motor driver, top right: Q1 (23.2, 3.2), D1 (26.6, 4.4) rotated 90 (cathode down), R3 (19.6, 1.6), R4 (20.4, 4.3) rotated 270 (partly under the XIAO edge, fine at 0.5 mm tall). Q1's source goes to two vias at (21.6, 5.45) and (22.9, 5.45).
 - JP1 (24.0, 8.4): 3V3 left, VBAT_SW centre, BAT_SW right. Silkscreen `USB` and `BAT` under it.
@@ -123,6 +117,7 @@ If the real footprints don't fit these positions, show Oliver the conflict and o
 A second board for quick turnaround on the campus Othermill v2 (Bantam Tools software 2.5). Same circuit and net names as rev A; rev A stays as the JLCPCB board.
 
 Rev M1 (39 × 24 mm, 0.4 mm clearance, 0.5 mm copper to edge) was milled twice in Dec 2026. It is kept in `archive/` (not used by the project). What went wrong and what M2 changes because of it:
+
 - The milling tore up copper near the board edge on both boards. The 3V3 rail ran 0.55 mm from the edge, leaving a 0.15 mm sliver between its groove and the outline cut, and it was destroyed. M2 keeps copper 1.5 mm from the edge and no trace runs along an edge.
 - The 1/64" end mill (0.397 mm) fit every 0.40 mm gap, so the software never used the finer bit, and the gaps had no margin for wobble or burrs. M2 uses 0.6 mm clearance.
 - Mill setup lessons: the tape goes in the material Z offset, not the thickness. The lab tape is about 1 mm thick, measured by Oliver (thick, likely foam, so it can compress and leave depth uneven; thin non-foam tape would cut more evenly). Trace depth 0.1 mm (0.2 mm tore the copper). Leave "Use Detail Tool Everywhere" off. Material probing doesn't work with the blank on tape (no electrical path to the bed), so enter thickness by hand. Holes and outline stopped just short of cutting through in places; next time add 0.1 mm to the thickness and take 0.1 mm off the Z offset. The mill streams G-code over USB, so the computer must stay awake (`caffeinate -di`) and connected for the whole job. The lab only has double-sided blanks, so peel the back copper off after milling and before testing or soldering: left on, it shorts every pin. Check the stock is FR-1, since FR-4 copper barely peels.
@@ -131,6 +126,7 @@ Rev M1 (39 × 24 mm, 0.4 mm clearance, 0.5 mm copper to edge) was milled twice i
 M2 setup (Dec 2026): board 45 × 30 mm (Oliver's limit), 1 mm corners. Rules 0.6 mm clearance, 0.6 mm signal, 1.0 mm Power class, 1.5 mm copper to edge, 0.7 mm minimum hole. XIAO BAT pads narrowed to 1.3 × 2.4 mm so their gap is 0.6 mm. Tracks were cleared and parts parked: the XIAO and the parts under it stay at the left edge (its USB-C must overhang the edge), everything right of the XIAO moved 3 mm right and the JSTs 6 mm so they stay at the right edge. Oliver places and routes. Remaining DRC at handover: six clearance clashes in the motor corner (R1, R3, C3, SW1, TP3) and 33 unrouted.
 
 Carried over from M1:
+
 - Copper on B.Cu only. KiCad boards need an even copper count, so F.Cu exists but `haptic-plush-1l.kicad_dru` forbids tracks and zones on it, forbids vias, and flags SMD pads left on top. Don't send the F.Cu Gerber to the mill.
 - XIAO, JSTs, SW1 pads and JP1 go on the top side and are soldered from the bottom. All SMD parts go on the bottom. Holes are unplated, so every joint is on the bottom pad only.
 - No ground pour. GND is a routed trace. Where nets must cross, use a 1206 0 Ω resistor or a wire link on top.
@@ -166,7 +162,7 @@ Rounded two-part box for the USB-only board (Dec 2026, Oliver's choices: FDM PLA
 - No KiCad MCP server. We compared the options (Nov 2026): KiCad 10 has no schematic API, so every server edits `.kicad_sch` as text anyway, and mcp-server-kicad's own maintainer found plain file edits plus kicad-cli did better than the server. Placement and routing happen in the GUI, so live board editing adds nothing here.
 - Edit `.kicad_sch` and `.kicad_pcb` directly, changing only the lines the edit needs. After every edit, prove it with kicad-cli: ERC for the schematic, `pcb drc --schematic-parity` for the board, and a netlist export when connections changed. Show Oliver the diff, since a small text change is easy for him to read and learn from.
 - Zone fills: `kicad-cli pcb drc --refill-zones --save-board`, or press B in the PCB editor. No Python bindings needed.
-- kicad-happy skills (github.com/aklofas/kicad-happy): `kicad`, `jlcpcb`, `lcsc`, `bom` and `datasheets` (shared code the others import) are copied into the repo's `.claude/skills/` from a clone at `~/src/kicad-happy`. To update, `git pull` there and copy again. Not in `~/.claude/skills/`, since the app's skill sync manages that folder. `kicad` for design review and DFM, `jlcpcb` for fab rules and BOM/CPL format, `lcsc` for part search (no API key), `bom` for BOM files. Analysis only, it never edits the design. Run a review pass before calling the board done.
+- kicad-happy skills (github.com/aklofas/kicad-happy): `kicad`, `jlcpcb`, `lcsc`, `bom` and `datasheets` (shared code the others import) are copied into the repo's `.claude/skills/` (gitignored, not part of the repo) from a clone at `~/src/kicad-happy`. To update, `git pull` there and copy again. Not in `~/.claude/skills/`, since the app's skill sync manages that folder. `kicad` for design review and DFM, `jlcpcb` for fab rules and BOM/CPL format, `lcsc` for part search (no API key), `bom` for BOM files. Analysis only, it never edits the design. Run a review pass before calling the board done.
 - XIAO symbol and footprint: Seeed's OPL KiCad library (https://github.com/Seeed-Studio/OPL_Kicad_Library). Copy just what's needed into `hardware/pcb/lib/` and point project-level library tables at it with `${KIPRJMOD}`, so the project opens on any machine. Check the footprint against the Seeed drawing (15.24 mm rows, 2.54 mm pitch) and map pins by name, not by number.
 
 ## Repo layout
