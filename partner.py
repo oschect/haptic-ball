@@ -1,9 +1,9 @@
 # partner.py  - runs on your COMPUTER, not the board. Plays the other ball.
 #
 # Prints every squeeze and status change from the board, and sends the board
-# a squeeze each time you press Enter, so you can test one ball on its own.
-# It uses the same topics and the same sequence numbers as a real ball, so
-# the board can't tell the difference.
+# a squeeze each time you press Enter (type a level first for a softer one),
+# so you can test one ball on its own. It uses the same topics and message
+# format as a real ball, so the board can't tell the difference.
 #
 # Setup (once): pip install -r requirements-dev.txt
 # Run from the repo folder, so it picks up creds.py, config.py and me.py:
@@ -48,7 +48,8 @@ def on_message(client, userdata, msg):
     what = msg.topic.rsplit("/", 1)[-1]
     text = msg.payload.decode(errors="replace")
     if what == "squeeze":
-        print(stamp(), "board squeezed  #" + text)
+        seq, _, level = text.partition(":")
+        print(stamp(), "board squeezed  #" + seq, "level " + level if level else "")
     elif what == "status":
         print(stamp(), "board is", text, "(retained)" if msg.retain else "")
 
@@ -61,15 +62,21 @@ client.on_message = on_message
 client.connect(config.BROKER, config.PORT, keepalive=config.KEEPALIVE_S)
 client.loop_start()   # network runs in a background thread; input() below stays free
 
-print("Enter = send a squeeze to the board, q + Enter = quit")
+print("Enter = full-strength squeeze, a number then Enter (0.4) = that strength, q + Enter = quit")
 seq = 0
 try:
     while True:
-        if input().strip().lower() == "q":
+        line = input().strip().lower()
+        if line == "q":
             break
+        try:
+            level = min(1.0, max(0.0, float(line))) if line else 1.0
+        except ValueError:
+            print("type a number from 0 to 1, or just press Enter")
+            continue
         seq += 1
-        client.publish(T_MY_SQZ, str(seq))
-        print(stamp(), "sent squeeze    #%d" % seq)
+        client.publish(T_MY_SQZ, "%d:%.2f" % (seq, level))
+        print(stamp(), "sent squeeze    #%d level %.2f" % (seq, level))
 except (KeyboardInterrupt, EOFError):
     pass
 

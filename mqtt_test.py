@@ -23,7 +23,7 @@ c = MQTTClient(creds.PREFIX + "-" + me.ME + "-test", config.BROKER,
                port=config.PORT, keepalive=config.KEEPALIVE_S)
 c.set_callback(on_msg)
 t0 = time.ticks_ms()
-c.connect()
+c.connect(timeout=config.CONNECT_TIMEOUT_S)
 print("Broker connected in %d ms" % time.ticks_diff(time.ticks_ms(), t0))
 c.subscribe(TOPIC)
 
